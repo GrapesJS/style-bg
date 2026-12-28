@@ -118,8 +118,9 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
 
   editor.Styles.addBuiltIn('background', {
     type: 'stack',
+    // Ignore commas inside a layer, including nested color functions.
     // @ts-ignore
-    layerSeparator: /(?<!\(.*[^)]),(?![^(]*\))/,
+    layerSeparator: /,(?!(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))/,
     layerJoin: ', ',
     detached: true,
     layerLabel: (l: any, { values, property }: any) => {
@@ -148,7 +149,7 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
         });
       } else if (style[name]) {
         // Partial support for the `background` property
-        layers = property.__splitStyleName(style, name, /(?![^)(]*\([^)(]*?\)\)),(?![^\(]*\))/)
+        layers = property.__splitStyleName(style, name, sep)
           .map((value: string) => value.substring(0, value.lastIndexOf(')') + 1))
           .map(getLayerFromBgImage);
       }
